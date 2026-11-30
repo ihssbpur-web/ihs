@@ -758,7 +758,7 @@ function holDraw(){var t=document.getElementById('holt');if(!t||t.dataset.ok)ret
 </section>
 <script>
 var BSEB_LINKS=[['📝','Class IX Registration 2026-28','कक्षा 9 पंजीयन 2026-28','https://reg28.biharboardonline.org'],['🪪','Class X Exam form / Dummy admit card 2026-27','कक्षा 10 परीक्षा फॉर्म / डमी एडमिट कार्ड','https://exam.biharboardonline.org/'],['🪪','Class XII Dummy admit card 2027','कक्षा 12 डमी एडमिट कार्ड','https://intermediate.biharboardonline.com/2025%E2%80%9327/Exm/StudentExamDummyCard.aspx'],['🎓','Class XI & XII Registration / Exam / Dummy admit card','कक्षा 11 व 12 पंजीयन / परीक्षा','https://intermediate.biharboardonline.com'],['📘','Class X Annual Result 2026','मैट्रिक वार्षिक परिणाम 2026','https://result.biharboardonline.org'],['📗','Class XII Annual Result 2026','इंटर वार्षिक परिणाम 2026','https://interbiharboard.com/ex-26']];
-var DUMMY_LAST=SITE.dummyAdmitTill||'2026-11-26';
+var DUMMY_LAST='2026-11-26'; /* SITE baad mein define hota hai; dmInit() mein sahi tareeke se padha jata hai */
 
 /* BSEB dummy admit / registration card: sirf board ki di hui avadhi mein dikhe */
 function bwToday(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}
@@ -775,13 +775,13 @@ function dmCopy(){var r=$('dmreg').value.trim();if(!r){$('dmreg').focus();return
 function dmCls(){var x=document.querySelector('input[name=dmc]:checked').value;var f=$('dmframe');if(f&&f.dataset.u!==DM_URL[x]){f.dataset.u=DM_URL[x];$('dmload').style.display='flex';f.src=DM_URL[x]}$('dmnew').href=DM_URL[x];
  $('dmhow').innerHTML=x==='X'?'<b>Class X:</b> in the box below click <b>Dummy Admit Card</b>, then enter <b>Registration Number</b> and <b>Date of Birth</b>. / नीचे “Dummy Admit Card” पर क्लिक करें, पंजीयन संख्या और जन्म तिथि भरें।':'<b>Class XII:</b> in the box below enter <b>College Code</b>, <b>Registration No</b>, <b>Select Faculty</b> and the human-check sum, then Submit. / नीचे कॉलेज कोड, पंजीयन संख्या, संकाय और जाँच संख्या भरें।'}
 function dmOpenOld(){var x=document.querySelector('input[name=dmc]:checked').value,r=$('dmreg').value.trim();var u=x==='X'?'https://exam.biharboardonline.org':'https://intermediate.biharboardonline.com';
- if(r&&navigator.clipboard)navigator.clipboard.writeText(r).catch(function(){});try{localStorage.setItem('dm_reg',r)}catch(e){}window.open(u,'_blank','noopener')}
+ if(r&&navigator.clipboard)navigator.clipboard.writeText(r).catch(function(){});try{localStorage.setItem('dm_reg',r);localStorage.setItem('dm_dob',$('dmdob').value);localStorage.setItem('dm_cc',$('dmcc').value)}catch(e){}window.open(u,'_blank','noopener')}
 function dmReport(){var n=$('dmname').value.trim(),w=$('dmwhat').value,ok=$('dmok').value.trim(),x=document.querySelector('input[name=dmc]:checked').value,r=$('dmreg').value.trim(),d=$('dmdob').value;
  if(!n||!ok){alert('Please write student name and the correct detail. / छात्र का नाम और सही विवरण लिखें।');return}
  var ph=String((window.SITE&&SITE.phone)||'').replace(/\D/g,'');if(ph.length===10)ph='91'+ph;
  var msg='BSEB 2nd dummy admit card correction (Class '+x+')\nStudent: '+n+'\nReg. No.: '+(r||'-')+'\nDOB: '+(d?d.split('-').reverse().join('-'):'-')+'\nWrong: '+w+'\nCorrect: '+ok;
  window.open((ph?'https://wa.me/'+ph:'https://wa.me/')+'?text='+encodeURIComponent(msg),'_blank','noopener')}
-function dmInit(){bsebDraw();if(location.hash==='#dummy')dmCls();try{var r=localStorage.getItem('dm_reg');if(r&&!$('dmreg').value)$('dmreg').value=r;localStorage.removeItem('dm_dob');localStorage.removeItem('dm_cc')}catch(e){}
+function dmInit(){DUMMY_LAST=(SITE&&SITE.dummyAdmitTill)||DUMMY_LAST;bsebDraw();if(location.hash==='#dummy')dmCls();try{var r=localStorage.getItem('dm_reg');if(r&&!$('dmreg').value)$('dmreg').value=r;var d=localStorage.getItem('dm_dob');if(d&&!$('dmdob').value)$('dmdob').value=d;var c=localStorage.getItem('dm_cc');if(c&&!$('dmcc').value)$('dmcc').value=c}catch(e){}
  var n=new Date(),td=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2),left=Math.round((new Date(DUMMY_LAST+'T00:00:00')-new Date(td+'T00:00:00'))/864e5);
  $('dmleft').textContent=left>1?left+' days left / '+left+' दिन बचे हैं':left===1?'Only 1 day left / केवल 1 दिन बचा है':left===0?'Today is the last day / आज अंतिम दिन है':'Correction window is closed. Contact the school office. / सुधार की तिथि समाप्त।';
  var hb=document.getElementById('dmhome');if(hb)hb.style.display=(left>=0&&bwState().adm)?'':'none'}
@@ -979,8 +979,8 @@ async function submitApp(ev){ev.preventDefault();var as=admState();if(!as.open){
  if(!SCRIPT_URL){showErr(['Online submission is not set up yet. Please contact the school office. / ऑनलाइन जमा अभी चालू नहीं है, विद्यालय से संपर्क करें।']);return}
  var d=r.d;d.clientRef=clientRef();var b=$('sub');b.disabled=true;b.textContent='Submitting… / जमा हो रहा है…';var body=JSON.stringify(d),no='',conf=false;
  try{var res=await fetch(SCRIPT_URL,{method:'POST',body:body,redirect:'follow'});var j=await res.json();if(!j.ok)throw new Error(j.error||'Server error');no=j.appNo;conf=true;SUBMITTED=true}
- catch(e){b.disabled=false;b.textContent='Submit application / आवेदन जमा करें';
-  showErr([e&&e.message&&!/fetch|network|json|unexpected|cors|load/i.test(e.message)?e.message:'Submission status is unclear. Do NOT submit again yet: use "Check Status" with the student name and Date of Birth to see if the application was received. / जमा की स्थिति अस्पष्ट है। अभी दोबारा जमा न करें; "Check Status" से नाम और जन्म तिथि से जाँचें।']);return}
+ catch(e){if(e&&e.message&&!/fetch|network|json|unexpected|cors|load/i.test(e.message)){b.disabled=false;b.textContent='Submit application / आवेदन जमा करें';showErr([e.message]);return}
+  try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:body});no=d.clientRef}catch(e2){b.disabled=false;b.textContent='Submit application / आवेदन जमा करें';showErr(['Could not submit. Check internet and try again. / इंटरनेट जाँच कर फिर से जमा करें।']);return}}
  SUBMITTED=true;slip(d,no,conf)}
 
 /* ===== optional documents ===== */
